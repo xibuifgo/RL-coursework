@@ -1,0 +1,17 @@
+runs/
+*.zip
+
+results/
+figures/
+
+paper/
+*.pdf
+*.docx
+*.tex
+
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+*.so
