@@ -29,7 +29,7 @@ SEEDS = [0, 1, 2]
 
 T_NATURAL = 162                                   # unstimulated period, in steps
 DELAYS = [0, 8, 16, 24, 32, 41, 81, 122, 162]     # tau/T = 0 ... 1.0
-LOOP_DS = [16, 32, 178, 196]
+LOOP_DS = [16, 32, 178, 194]
 
 
 def model_name(tag, seed):

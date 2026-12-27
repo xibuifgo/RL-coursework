@@ -1,5 +1,5 @@
 import numpy as np
-import config
+from src import config
 
 def strat_metrics(u, T=config.T_NATURAL):
 
@@ -10,7 +10,9 @@ def strat_metrics(u, T=config.T_NATURAL):
     pos = u > 0
     crossings = np.sum(pos[1:] != pos[:-1])
     period = 2 * len(u) / crossings if crossings > 0 else np.nan
-    period_T = period / T   
+    period_T = period / T 
+
+    ratio = std_u / mean_abs_u if mean_abs_u > 0 else np.nan  
 
     if mean_abs_u < 0.001:
         label="Inactive"
@@ -20,4 +22,4 @@ def strat_metrics(u, T=config.T_NATURAL):
         label = "Time-varying"
 
     return dict(mean_abs_u=mean_abs_u, std_u=std_u, mean_u=mean_u,
-                ratio=std_u/mean_abs_u, sat_frac=np.mean(np.abs(u) > 0.99), period_T=period_T, crossings=crossings, label=label)
+                ratio=ratio, sat_frac=np.mean(np.abs(u) > 0.99), period_T=period_T, crossings=crossings, label=label)
