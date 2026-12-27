@@ -31,6 +31,11 @@ T_NATURAL = 162                                   # unstimulated period, in step
 DELAYS = [0, 8, 16, 24, 32, 41, 81, 122, 162]     # tau/T = 0 ... 1.0
 LOOP_DS = [16, 32, 178, 194]
 
+DELAY_CONDITIONS = [
+    dict(tag="noCB_beta2", cb=False, amp=1.0, beta=2.0),
+    # dict(tag="CB_amp3_beta0.01", cb=True, amp=3.0, beta=0.01),
+]
+
 
 def model_name(tag, seed):
     return f"ppo_{tag}_ppo2_1M_seed{seed}"
