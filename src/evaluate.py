@@ -2,8 +2,8 @@ import numpy as np
 from stable_baselines3 import PPO
 
 from src import config
-from wrappers import ChargeBalancedWrapper, DelayWrapper
-from osc_env_gymnasium import oscillatorEnv
+from src.wrappers import ChargeBalancedWrapper, DelayWrapper
+from src.osc_env_gymnasium import oscillatorEnv
 
 
 def make_env(cb, amp=1.0, beta=2.0, delay=0):
