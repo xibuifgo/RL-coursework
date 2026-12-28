@@ -1,6 +1,11 @@
 import numpy as np
 from src import config
 
+SLOW_WINDOW = 10
+
+def slow(x, w=SLOW_WINDOW):
+    return np.convolve(np.asarray(x), np.ones(w)/w, mode="valid")
+
 def strat_metrics(u, T=config.T_NATURAL):
 
     mean_abs_u = np.mean(np.abs(u))

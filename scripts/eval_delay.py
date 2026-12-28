@@ -18,10 +18,10 @@ def eval_testtime_delay(p):
         for seed in config.SEEDS:
             model = config.model_path(p, c["tag"], seed)
             for d in config.DELAYS:
-                S, E = evaluate(model, c["cb"], c["amp"], c["beta"], delay=d)
+                S, E, R_slow = evaluate(model, c["cb"], c["amp"], c["beta"], delay=d, slow_part=True)
                 rows.append(dict(condition=c["tag"], seed=seed, delay=d,
                                  tau_over_T=d / config.T_NATURAL,
-                                 S=S, R=1 / S, energy=E))
+                                 S=S, R=1 / S, R_slow=R_slow, energy=E))
             print(c["tag"], "seed", seed, "done")
 
     df = pd.DataFrame(rows)
@@ -41,10 +41,10 @@ def eval_trained_delay(p):
                 trained = f"{p}/runs/ppo_{c['tag']}_delay{d}_ppo2_1M_seed{seed}.zip"
                 free = config.model_path(p, c["tag"], seed)
                 for label, model in [("with delay", trained), ("without delay", free)]:
-                    S, E = evaluate(model, c["cb"], c["amp"], c["beta"], delay=d)
+                    S, E, R_slow = evaluate(model, c["cb"], c["amp"], c["beta"], delay=d, slow_part=True)
                     rows.append(dict(condition=c["tag"], train=label, delay=d,
                                      tau_over_T=d / config.T_NATURAL, seed=seed,
-                                     S=S, R=1 / S, energy=E))
+                                     S=S, R=1 / S, R_slow=R_slow, energy=E))
 
     df = pd.DataFrame(rows)
     os.makedirs(f"{p}/results/raw", exist_ok=True)

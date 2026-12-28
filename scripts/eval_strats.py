@@ -19,8 +19,8 @@ def eval_strats(p):
             _, us = trace(path, False, 1, 2, n=5000, delay=d)
             u = np.array(us[-4500:], dtype="float32")
 
-            S, E = evaluate(path, False, 1, 2, delay=d) 
-            labels.append(dict(strat_metrics(u), delay=d, seed=seed, S=S, R=1/S, energy=E))           
+            S, E, R_slow = evaluate(path, False, 1, 2, delay=d, slow_part=True) 
+            labels.append(dict(strat_metrics(u), delay=d, seed=seed, S=S, R=1/S, R_slow=R_slow, energy=E))           
 
 
     df_label = pd.DataFrame(labels)

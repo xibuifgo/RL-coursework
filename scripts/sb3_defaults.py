@@ -56,9 +56,9 @@ def run_sb3_defaults(p):
                        "training_time_s": time.time() - t0}, f, indent=2)
         print("saved:", NAME)
 
-    S, E = evaluate(model_path, False, 1.0, 2.0)
+    S, E, R_slow = evaluate(model_path, False, 1.0, 2.0, slow_part=True)
     df = pd.DataFrame([dict(condition="noCB_beta2", params="sb3_defaults", seed=SEED,
-                            S=S, R=1 / S, energy=E)])
+                            S=S, R=1 / S, R_slow=R_slow, energy=E)])
     os.makedirs(f"{p}/results/raw", exist_ok=True)
     out = f"{p}/results/raw/results_sb3_defaults.csv"
     df.to_csv(out, index=False)

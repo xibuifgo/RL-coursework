@@ -7,6 +7,28 @@ from src.analysis import strat_metrics
 
 N = 4500
 T = config.T_NATURAL
+from src.analysis import slow
+
+
+def test_slow_removes_step_by_step_flipping():
+    """A forced response flipping every step has no slow part."""
+    x = np.tile([1.5, -1.5], 2500)
+    assert np.std(slow(x)) == pytest.approx(0.0, abs=1e-9)
+
+
+def test_slow_keeps_the_natural_rhythm():
+    """A sine at the natural period keeps (almost) all of its size."""
+    t = np.arange(5000)
+    x = np.sin(2 * np.pi * t / config.T_NATURAL)
+    assert np.std(slow(x)) == pytest.approx(np.std(x), rel=0.02)
+
+
+def test_slow_separates_a_mix():
+    """Natural rhythm + forced flipping: only the rhythm survives."""
+    t = np.arange(5000)
+    rhythm = np.sin(2 * np.pi * t / config.T_NATURAL)
+    x = rhythm + np.tile([1.5, -1.5], 2500)
+    assert np.std(slow(x)) == pytest.approx(np.std(rhythm), rel=0.03)
 
 
 def square_wave(period_steps, n=N):

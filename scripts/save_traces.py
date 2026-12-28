@@ -45,10 +45,10 @@ def save_traces(p):
     rows = []
     for name, model, cb, amp, beta, d in AGENTS:
         path = f"{p}/runs/{model}.zip"
-        S, _ = evaluate(path, cb, amp, beta, delay=d)        
+        S, _, R_slow = evaluate(path, cb, amp, beta, delay=d, slow_part=True)        
         us, xs = record(path, cb, amp, beta, d)
         for step, (u, x) in enumerate(zip(us, xs)):
-            rows.append(dict(agent=name, R=1 / S, step=step, u=u, x=x))
+            rows.append(dict(agent=name, R=1 / S, R_slow=R_slow, step=step, u=u, x=x))
         print(f"{name}: R = {1 / S:.2f}, max |u| = {max(abs(v) for v in us):.2f}")
 
     df = pd.DataFrame(rows)
