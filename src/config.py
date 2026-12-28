@@ -33,7 +33,7 @@ LOOP_DS = [16, 32, 178, 194]
 
 DELAY_CONDITIONS = [
     dict(tag="noCB_beta2", cb=False, amp=1.0, beta=2.0),
-    # dict(tag="CB_amp3_beta0.01", cb=True, amp=3.0, beta=0.01),
+    dict(tag="CB_amp3_beta0.01", cb=True, amp=3.0, beta=0.01),
 ]
 
 
