@@ -16,7 +16,7 @@ def eval_grid(path):
     for c in config.CONDITIONS:
         for seed in config.SEEDS:
             name = config.model_name(c["tag"], seed)
-            S, E, R_slow = evaluate(config.model_path(path, c["tag"], seed), c["cb"], c["amp"], c["beta"])
+            S, E, R_slow = evaluate(config.model_path(path, c["tag"], seed), c["cb"], c["amp"], c["beta"], slow_part=True)
             rows.append(dict(condition=c["tag"], seed=seed, S=S, R=1/S, R_slow=R_slow, energy=E,
                              stimulates=E > 0.001, suppresses=(E > 0.001) and (S > 1.1), model=name))
             print(f"{c['tag']:<18} seed {seed}  S={S:.2f}  R={1/S:.3f}  energy={E:.4f}")

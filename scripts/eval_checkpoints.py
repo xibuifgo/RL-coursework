@@ -39,7 +39,7 @@ def eval_ckpt_no_d(p):
         for steps in [200_000, 400_000, 600_000, 800_000, 1_000_000]:
             name = f"ppo_noCB_beta2_ppo2_1M_seed{seed}"
             path = f"{p}/runs/ckpt_{name}/{name}_{steps}_steps.zip"
-            S, E, R_slow = evaluate(path, False, 1, 2, delay=0)
+            S, E, R_slow = evaluate(path, False, 1, 2, delay=0, slow_part=True)
             values_no_d.append(dict(delay=0, seed=seed, steps=steps, S=S, R=1/S, R_slow=R_slow, energy=E))
 
     val_no_d_df = pd.DataFrame(values_no_d)
