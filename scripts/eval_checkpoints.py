@@ -23,7 +23,7 @@ def eval_ckpt(p):
             for steps in [200_000, 400_000, 600_000, 800_000, 1_000_000]:
                 name = f"ppo_noCB_beta2_delay{d}_ppo2_1M_seed{seed}"
                 path = f"{p}/runs/ckpt_{name}/{name}_{steps}_steps.zip"
-                S, E, R_slow = evaluate(path, False, 1, 2, delay=d)
+                S, E, R_slow = evaluate(path, False, 1, 2, delay=d, slow_part=True)
                 values.append(dict(delay=d, seed=seed, steps=steps, S=S, R=1/S, R_slow=R_slow, energy=E))
 
     val_df = pd.DataFrame(values)
