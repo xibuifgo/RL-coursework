@@ -1,8 +1,7 @@
 runs/
 *.zip
 
-results/
-figures/
+!figures/*.pdf
 
 paper/
 *.pdf
