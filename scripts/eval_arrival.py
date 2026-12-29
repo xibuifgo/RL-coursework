@@ -1,4 +1,10 @@
 import pandas as pd
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
 from src import config
 from src.evaluate import evaluate, trace
 from src.analysis import strat_metrics
