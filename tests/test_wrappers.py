@@ -146,3 +146,12 @@ def test_cb_outside_delay_delays_the_biphasic_current(dummy):
     expected = np.zeros(d + 4)
     expected[d], expected[d + 1] = 0.5, -0.5
     assert np.allclose(dummy.received, expected)
+
+
+@pytest.mark.parametrize("beta", [2.0, 0.01])
+def test_cb_with_delay_charges_beta_for_the_delivered_current(dummy, beta):
+    env = ChargeBalancedWrapper(DelayWrapper(dummy, delay=4), amplitude=3.0, beta=beta)
+    env.reset(seed=0)
+    for cmd in [1.0, 0.0, -0.5, 0.0, 0.0, 0.0, 0.0, 0.0]:
+        _, reward, _, _, info = env.step(a(cmd))
+        assert reward == pytest.approx(-beta * abs(info["delivered"]), abs=1e-6)

@@ -21,7 +21,7 @@ class ChargeBalancedWrapper(gym.Wrapper):
         obs, reward, terminated, truncated, info = self.env.step(applied)
 
         # Need to change reward with new beta
-        a = abs(float(applied[0]))
+        a = abs(float(info.get("delivered", applied[0])))
         reward += 2*a - self.beta*a
 
         self.prev_action = np.array(action, dtype="float32").copy()
