@@ -1,3 +1,11 @@
+# Adapted from cviaai/RL-DBS (gym_oscillator/envs/osc_env.py), commit 2395a62.
+# Copyright (c) 2020 cviaai. MIT License, see THIRD_PARTY.md.
+# Changes: ported to the Gymnasium 1.x API.
+
+import gymnasium as gym
+import numpy as np
+import oscillator_cpp
+from gymnasium.spaces import Box
 
 import gymnasium as gym
 import numpy as np
