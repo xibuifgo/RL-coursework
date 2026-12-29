@@ -39,6 +39,8 @@ def eval_trained_delay(p):
         for d in config.LOOP_DS:
             for seed in config.SEEDS:
                 trained = f"{p}/runs/ppo_{c['tag']}_delay{d}_ppo2_1M_seed{seed}.zip"
+                if not os.path.exists(trained):
+                    continue
                 free = config.model_path(p, c["tag"], seed)
                 for label, model in [("with delay", trained), ("without delay", free)]:
                     S, E, R_slow = evaluate(model, c["cb"], c["amp"], c["beta"], delay=d, slow_part=True)
@@ -50,7 +52,8 @@ def eval_trained_delay(p):
     os.makedirs(f"{p}/results/raw", exist_ok=True)
     out = f"{p}/results/raw/results_delay_trained.csv"
     df.to_csv(out, index=False)
-    print(df.pivot_table(index=["condition", "delay", "seed"], columns="train", values="R").round(2))
+    print(df.pivot_table(index=["condition", "delay", "seed"], columns="train", 
+                         values=["R", "R_slow"]).round(2))
     print(f"saved {len(df)} rows to {out}")
 
 

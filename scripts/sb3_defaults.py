@@ -1,21 +1,3 @@
-"""The confound check: unconstrained PPO with Stable-Baselines3's DEFAULT settings.
-
-With SB3 defaults (n_steps 2048, batch 64, 10 epochs, lr 3e-4, no entropy bonus),
-PPO converges to a constant DC offset that silences the population. This is why the
-main experiments use the PPO2 settings of the original paper (config.PPO2_LIKE).
-
-Trains one agent (seed 0, 1M steps) if it does not exist yet, then evaluates it with
-the standard protocol (src/evaluate.py).
-  -> runs/ppo_noCB_sb3default_1M_seed0.zip
-  -> results/raw/results_sb3_defaults.csv
-
-To reuse the agent trained earlier, copy it to runs/ppo_noCB_sb3default_1M_seed0.zip
-first; the script then only evaluates it.
-
-Usage (Colab, after scripts/setup_colab.sh):
-    WORK=/content/drive/MyDrive/rl_dbs python scripts/run_sb3_defaults.py
-Runtime: about 20-30 minutes if it trains, a few seconds if the model exists.
-"""
 import json
 import os
 import sys
@@ -45,7 +27,7 @@ def run_sb3_defaults(p):
     else:
         env = Monitor(make_env(False), filename=f"{p}/runs/{NAME}_monitor")
         model = PPO("MlpPolicy", env, seed=SEED, verbose=0,
-                    policy_kwargs=dict(net_arch=config.NET_ARCH))      # SB3 default hyperparameters
+                    policy_kwargs=dict(net_arch=config.NET_ARCH))      
         t0 = time.time()
         model.learn(total_timesteps=config.TOTAL_TIMESTEPS)
         model.save(model_path)
