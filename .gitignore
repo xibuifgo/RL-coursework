@@ -1,10 +1,9 @@
 runs/
 *.zip
 
-!figures/*.pdf
-
 paper/
 *.pdf
+!figures/*.pdf
 *.docx
 *.tex
 
