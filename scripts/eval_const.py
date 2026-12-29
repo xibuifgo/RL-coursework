@@ -47,7 +47,7 @@ def alternating_check(p, amp=3.0, beta=0.01, delays=(0, 16, 32)):
         print(f"alt. controller ±1, delay {d:>2}: R = {1/S:.2f} R_slow = {R_slow:.2f}  energy = {np.mean(energy[500:]):.2f}")
 
     os.makedirs(f"{p}/results/raw", exist_ok=True)
-    pd.DataFrame(rows).to_csv(f"{p}/results/raw/results_alt_check.csv")
+    pd.DataFrame(rows).to_csv(f"{p}/results/raw/results_alt_check.csv", index=False)
 
 def const_sweep(path):
 

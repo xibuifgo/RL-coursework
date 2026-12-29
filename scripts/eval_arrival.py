@@ -17,7 +17,10 @@ def eval_arrival(path):
         _, u = trace(p, False, 1, 2, n=5000, delay=178)
         rows.append(dict(strat_metrics(u[-4500:]), seed=s, R=1/S, R_slow=R_slow, energy=E))
     df = pd.DataFrame(rows)
-    df.to_csv(f"{config.WORK}/results/raw/results_no_arrival.csv", index=False)
+
+    os.makedirs(f"{path}/results/raw", exist_ok=True)
+
+    df.to_csv(f"{path}/results/raw/results_no_arrival.csv", index=False)
     print(df[["seed", "label", "mean_u", "sat_frac", "R", "energy"]].round(2))
 
 if __name__ == "__main__":
