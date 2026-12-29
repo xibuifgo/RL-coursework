@@ -14,7 +14,8 @@ def make_env(cb, amp=1.0, beta=2.0, delay=0):
     return inner
 
 
-def evaluate(path, cb, amp, beta, eval_seed=0, delay=0, slow_part=False):
+def evaluate(path, cb, amp, beta, eval_seed=0, delay=0, slow_part=False, with_reward=False):
+
     model = PPO.load(path)
     env = make_env(cb, amp=amp, beta=beta, delay=delay)
     obs, info = env.reset(seed=eval_seed)
@@ -22,26 +23,29 @@ def evaluate(path, cb, amp, beta, eval_seed=0, delay=0, slow_part=False):
 
     for _ in range(2000):                                   
         obs, _, _, _, info = env.step(zero)
-    before = []
+    before, rewards_null = [], []
     for _ in range(2000):                                  
-        obs, _, _, _, info = env.step(zero)
+        obs, reward, _, _, info = env.step(zero)
         before.append(info["x"])
-    after, energy = [], []
+        rewards_null.append(reward)
+    after, energy, rewards = [], [], []
     for _ in range(5000):                                  
         action, _ = model.predict(obs, deterministic=True)
         obs, reward, _, _, info = env.step(action)
         after.append(info["x"])
+        rewards.append(reward)
         energy.append(abs(info["applied"]) if cb else abs(float(action[0])))
 
-    if slow_part:
-        R_slow = np.std(slow(after[500:])) / np.std(slow(before))
-
     S = np.std(before) / np.std(after[500:])
+    out = [float(S), float(np.mean(energy[500:]))]
 
     if slow_part:
-        return float(S), float(np.mean(energy[500:])), reward, float(R_slow)
+        out.append(float(np.std(slow(after[500:])) / np.std(slow(before))))
 
-    return float(S), float(np.mean(energy[500:])), reward
+    if with_reward:
+        out += [float(np.mean(rewards[500:])), float(np.mean(rewards_null))]
+
+    return tuple(out)
 
 def trace(path, cb, amp, beta, n=2000, delay=0):
     model = PPO.load(path)
