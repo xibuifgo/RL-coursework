@@ -29,7 +29,7 @@ def evaluate(path, cb, amp, beta, eval_seed=0, delay=0, slow_part=False):
     after, energy = [], []
     for _ in range(5000):                                  
         action, _ = model.predict(obs, deterministic=True)
-        obs, _, _, _, info = env.step(action)
+        obs, reward, _, _, info = env.step(action)
         after.append(info["x"])
         energy.append(abs(info["applied"]) if cb else abs(float(action[0])))
 
@@ -39,9 +39,9 @@ def evaluate(path, cb, amp, beta, eval_seed=0, delay=0, slow_part=False):
     S = np.std(before) / np.std(after[500:])
 
     if slow_part:
-        return float(S), float(np.mean(energy[500:])), float(R_slow)
+        return float(S), float(np.mean(energy[500:])), reward, float(R_slow)
 
-    return float(S), float(np.mean(energy[500:]))
+    return float(S), float(np.mean(energy[500:])), reward
 
 def trace(path, cb, amp, beta, n=2000, delay=0):
     model = PPO.load(path)
