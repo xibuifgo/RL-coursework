@@ -78,3 +78,4 @@ def d_check(path):
 if __name__ == "__main__":
     const_sweep(config.WORK)
     d_check(config.WORK)
+    alternating_check(config.WORK)
