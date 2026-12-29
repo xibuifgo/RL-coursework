@@ -39,7 +39,7 @@ def alternating_check(p, amp=3.0, beta=0.01, delays=(0, 16, 32)):
             energy.append(abs(info["applied"]))
 
         S = np.std(before) / np.std(after[500:])
-        R_slow = np.std(slow(after[:500])) / np.std(slow(before))
+        R_slow = np.std(slow(after[500:])) / np.std(slow(before))
 
         rows.append(dict(controller="alternating ±1", amp=amp, beta=beta, delay=d,
                          S=S, R=1/S, R_slow=R_slow, energy=np.mean(energy[500:])))
