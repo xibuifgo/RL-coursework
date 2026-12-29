@@ -26,7 +26,7 @@ def train(path, c, params, seed):
     os.makedirs(f"{path}/runs", exist_ok=True)
 
 
-    name = config.model_name(c["tag", seed])
+    name = config.model_name(c["tag"], seed)
     if os.path.exists(config.model_path(path, c["tag"], seed)):
         print("skip (already done):", name)
         return
