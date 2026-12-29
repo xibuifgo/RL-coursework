@@ -48,5 +48,20 @@ def run_sb3_defaults(p):
     print(f"saved to {out}")
 
 
+def sb3_defaults_delay(p):
+    """The SB3-defaults agent (a learned constant) at every test delay: delay-robust by construction."""
+    model_path = f"{p}/runs/{NAME}.zip"
+    rows = []
+    for d in sorted(set(config.DELAYS + config.LOOP_DS)):       # 0 ... 162, plus 178 and 194
+        S, E, R_slow = evaluate(model_path, False, 1.0, 2.0, delay=d, slow_part=True)
+        rows.append(dict(delay=d, tau_over_T=d / config.T_NATURAL,
+                         S=S, R=1 / S, R_slow=R_slow, energy=E))
+        print(f"SB3 defaults, delay {d:>3}:  R = {1 / S:.3f}")
+
+    os.makedirs(f"{p}/results/raw", exist_ok=True)
+    pd.DataFrame(rows).to_csv(f"{p}/results/raw/results_sb3_defaults_delay.csv", index=False)
+
+
 if __name__ == "__main__":
     run_sb3_defaults(config.WORK)
+    sb3_defaults_delay(config.WORK)
