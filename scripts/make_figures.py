@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
 from src import config
+from src.analysis import slow, SLOW_WINDOW
 
 # Folder paths
 raw = f"{config.WORK}/results/raw"
@@ -55,9 +56,12 @@ def fig_grid(raw, out):
     fig.savefig(f"{out}/fig_grid.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
+
 def fig_constant_sweep(raw, out):
+
     sweep = pd.read_csv(f"{raw}/results_dc_input_FULL_SWEEP.csv").sort_values("constant")
     agents = pd.read_csv(f"{raw}/results_delay_strategies.csv")
+    agents = agents[agents["condition"] == "noCB_beta2"]
 
     fig, ax = plt.subplots(figsize=(3.5, 2.4))
 
@@ -85,6 +89,7 @@ def fig_constant_sweep(raw, out):
     fig.savefig(f"{out}/fig_constant_sweep.pdf", bbox_inches="tight")
     fig.savefig(f"{out}/fig_constant_sweep.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
+
 
 def fig_delay_tt(path, out):
     # which agents stimulate at all (pre-set criterion: energy > 0.001 without delay)
@@ -141,36 +146,50 @@ def fig_delay_tt(path, out):
     fig.savefig(f"{out}/fig_delay_testtime.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
+
 def fig_delay_trained(path, out):
+
     df = pd.read_csv(f"{path}/results_delay_trained.csv")
     delays = sorted(df["delay"].unique())
     groups = [("without delay", "Trained without delay", "#999999"),
               ("with delay",    "Trained with the delay", "#257de0")]
 
-    fig, ax = plt.subplots(figsize=(3.5, 2.4))
-    for j, (key, label, colour) in enumerate(groups):
-        for i, d in enumerate(delays):
-            g = df[(df["train"] == key) & (df["delay"] == d)]
-            # the two groups sit either side of the tick; small jitter separates the seeds
-            x = i + (j - 0.5) * 0.3 + np.random.default_rng(10 * i + j).uniform(-0.05, 0.05, len(g))
-            ax.scatter(x, g["R"], s=25, color=colour, edgecolor="white", linewidth=0.6,
-                       label=label if i == 0 else None, zorder=3)
+    fig, axs = plt.subplots(1, 2, figsize=(7.16, 2.4), sharey=True, gridspec_kw=dict(width_ratios=[2, 1]))
+    panels = [("noCB_beta2", "R", "Unconstrained (R)"),
+          ("CB_amp3_beta0.01", "R_slow", "Charge-balanced (slow rhythm, R_slow)")]
 
-    ax.axhline(1, color="grey", ls="--", lw=0.8)
-    ax.set_xticks(range(len(delays)))
-    ax.set_xticklabels([f"{d}\n({d / config.T_NATURAL:.1f} T)" for d in delays], fontsize=7)
-    ax.set_xlabel("Delay during training and test (steps)")
-    ax.set_ylabel("Residual synchrony R")
-    ax.set_ylim(-0.05, 2.3)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.grid(axis="y", color="#dddddd", lw=0.5)
-    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=7, frameon=False)
+    for ax, (cond, col, title) in zip(axs, panels):
+        sub = df[df["condition"] == cond]
+        delays = sorted(sub["delay"].unique())
+        for j, (key, label, colour) in enumerate(groups):
+            for i, d in enumerate(delays):
+                g = sub[(sub["train"] == key) & (sub["delay"] == d)]
+                x = i + (j - 0.5) * 0.3 + np.random.default_rng(10 * i + j).uniform(-0.05, 0.05, len(g))                             
+                ax.scatter(x, g[col], s=25, color=colour, edgecolor="white", linewidth=0.6,
+                        label=label if i == 0 else None, zorder=3)             
 
-    ax.annotate("×2", (2 + 0.15, 0), xytext=(6, 4), textcoords="offset points", fontsize=7, color="grey")
+        # styling for EACH panel (inside the loop)
+        ax.set_title(title, loc="left", fontsize=8)
+        ax.axhline(1, color="grey", ls="--", lw=0.8)
+        ax.set_xticks(range(len(delays)))
+        ax.set_xticklabels([f"{d}\n({d / config.T_NATURAL:.1f} T)" for d in delays], fontsize=7)
+        ax.set_xlabel("Delay during training and test (steps)")
+        ax.set_ylim(-0.05, 2.3)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(axis="y", color="#dddddd", lw=0.5)
+
+    # things only the LEFT panel needs (after the loop)
+    axs[0].set_ylabel("Residual synchrony R")
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0),
+           ncol=2, fontsize=7, frameon=False)
+    axs[0].annotate("×2", (2 + 0.15, 0), xytext=(6, 4), textcoords="offset points", fontsize=7, color="grey")
+    axs[1].annotate("×2", (0 + 0.15, 0), xytext=(6, 4), textcoords="offset points", fontsize=7, color="grey")
+    axs[1].annotate("×3", (1 + 0.15, 0), xytext=(6, 4), textcoords="offset points", fontsize=7, color="grey")
 
     fig.savefig(f"{out}/fig_delay_trained.pdf", bbox_inches="tight")
     fig.savefig(f"{out}/fig_delay_trained.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
+
 
 def fig_checkpoints(path, out):
     delayed = pd.read_csv(f"{path}/results_checkpoints.csv")
@@ -233,7 +252,8 @@ def fig_traces(raw, out, start=1000, stop=1800):
         g = df[(df["agent"] == name) & (df["step"] >= start) & (df["step"] < stop)]
         t = g["step"] / config.T_NATURAL                
         R = g["R"].iloc[0]
-        colour = "#257de0" if R < 1 else "#f47230"      
+        R_slow = g["R_slow"].iloc[0]
+        colour = "#257de0" if R_slow < 1 else "#f47230"
         ax_u, ax_x, gap = axs[3 * k], axs[3 * k + 1], axs[3 * k + 2]
 
         ax_u.plot(t, g["u"], color=colour, lw=0.6)
@@ -242,15 +262,19 @@ def fig_traces(raw, out, start=1000, stop=1800):
         ax_u.set_yticks([-peak, 0, peak])
         ax_u.set_yticklabels([f"{-peak:.2g}", "0", f"{peak:.2g}"])
         ax_u.set_ylabel("u", rotation=0, labelpad=8)
-        ax_u.set_title(f"{name}   R = {R:.2f},  max |u| = {peak:.2g}", loc="left", fontsize=8, pad=3)
+        ax_u.set_title(f"{name}   R = {R:.2f},  R_slow = {R_slow:.2f},  max |u| = {peak:.2g}", loc="left", fontsize=8, pad=3)
 
         # mean field:
-        ax_x.plot(t, g["x"], color="#191919", lw=0.8)
+        ax_x.plot(t, g["x"], color="#999999", lw=0.6)
         for level in (-1.08, 1.08):                
             ax_x.axhline(level, color="grey", ls="--", lw=0.6)
         ax_x.set_ylim(-2.6, 2.6)
         ax_x.set_yticks([-2, 0, 2])
         ax_x.set_ylabel("X", rotation=0, labelpad=8)
+
+        xs = g["x"].to_numpy()
+        ts = t.to_numpy()[: len(slow(xs))] + (SLOW_WINDOW // 2) / config.T_NATURAL
+        ax_x.plot(ts, slow(xs), color="#191919", lw=1.2)
 
         for ax in (ax_u, ax_x):
             ax.spines[["top", "right"]].set_visible(False)
@@ -265,9 +289,9 @@ def fig_traces(raw, out, start=1000, stop=1800):
 
 
 if __name__ == "__main__":
-    # fig_grid(raw, out)
-    # fig_constant_sweep(raw, out)
-    # fig_delay_tt(raw, out)
-    # fig_delay_trained(raw, out)
-    # fig_checkpoints(raw, out)
+    fig_grid(raw, out)
+    fig_constant_sweep(raw, out)
+    fig_delay_tt(raw, out)
+    fig_delay_trained(raw, out)
+    fig_checkpoints(raw, out)
     fig_traces(raw, out)
