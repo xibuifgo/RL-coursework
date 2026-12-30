@@ -35,14 +35,28 @@ COLOURS = {"noCB_beta2": "#257de0", "CB_amp1_beta2": "#f47230", "CB_amp1_beta0.0
 def fig_grid(raw, out):
     df = pd.read_csv(f"{raw}/results_grid_eval.csv")
 
+    # marker = what the agent did, colour = condition
+    KINDS = [("o", "Suppresses",             lambda r: r.suppresses),
+             ("^", "Stimulates, no suppression", lambda r: r.stimulates and not r.suppresses),
+             ("x", "No current",             lambda r: not r.stimulates)]
+
     fig, ax = plt.subplots(figsize=(3.5, 2.2))
     for i, c in enumerate(config.CONDITIONS):
-        g = df[df["condition"] == c["tag"]]
-        x = i + np.random.default_rng(i).uniform(-0.12, 0.2, len(g))   
-        ax.scatter(x, g["R"], s=25, color=COLOURS[c["tag"]], edgecolor="white", linewidth=0.6, zorder=3)
+        g = df[df["condition"] == c["tag"]].sort_values("seed")
+        for x, r in zip(i + np.array([-0.18, 0, 0.18]), g.itertuples()):
+            marker = next(m for m, _, test in KINDS if test(r))
+            style = dict(linewidth=1.3) if marker == "x" else dict(edgecolor="white", linewidth=0.6)
+            ax.scatter(x, r.R, marker=marker, s=22 if marker == "x" else 30,
+                       color=COLOURS[c["tag"]], zorder=3, **style)
+
+    # legend for the markers, in grey because colour means condition
+    for marker, label, _ in KINDS:
+        ax.scatter([], [], marker=marker, s=22, color="#666666", label=label)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=3, fontsize=6.5, frameon=False,
+              handletextpad=0.1, columnspacing=0.8)
 
     ax.axhline(1, color="grey", ls="--", lw=0.8)
-    ax.text(0.3, 1.02, "no effect (R = 1)", color="grey", fontsize=7)
+    ax.text(-0.4, 1.02, "no effect (R = 1)", color="grey", fontsize=7)
 
     ax.set_xticks(range(len(config.CONDITIONS)))
     ax.set_xticklabels([NAMES[c["tag"]] for c in config.CONDITIONS], fontsize=7)
