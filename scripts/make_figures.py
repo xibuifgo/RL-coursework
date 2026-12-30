@@ -172,7 +172,7 @@ def fig_delay_trained(path, out):
         ax.axhline(1, color="grey", ls="--", lw=0.8)
         ax.set_xticks(range(len(delays)))
         ax.set_xticklabels([f"{d}\n({d / config.T_NATURAL:.1f} T)" for d in delays], fontsize=7)
-        ax.set_xlabel("Delay during training and test (steps)")
+        ax.set_xlabel("Delay (steps)")
         ax.set_ylim(-0.05, 2.3)
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(axis="y", color="#dddddd", lw=0.5)
