@@ -1,0 +1,27 @@
+{
+  "condition": "noCB_beta2",
+  "cb": false,
+  "amp": 1.0,
+  "beta": 2.0,
+  "train_delay": 20000,
+  "tau_over_T": 123.45679012345678,
+  "seed": 0,
+  "hyperparameters": {
+    "n_steps": 128,
+    "batch_size": 32,
+    "n_epochs": 4,
+    "learning_rate": 0.00025,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "gamma": 0.99
+  },
+  "net_arch": [
+    64,
+    64
+  ],
+  "total_timesteps": 1000000,
+  "training_time_s": 1169.617390871048
+}

@@ -1,0 +1,26 @@
+{
+  "condition": "noCB_sb3_defaults",
+  "charge_balanced": false,
+  "amplitude": 1.0,
+  "beta": 2.0,
+  "seed": 0,
+  "hyperparameters": {
+    "n_steps": 2048,
+    "batch_size": 64,
+    "n_epochs": 10,
+    "learning_rate": 0.0003,
+    "ent_coef": 0.0,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "gamma": 0.99
+  },
+  "net_arch": [
+    64,
+    64
+  ],
+  "total_timesteps": 1000000,
+  "training_time_s": null,
+  "note": "Written after training from the settings stored in the model file; training time was not recorded."
+}
