@@ -115,7 +115,7 @@ def fig_delay_tt(path, out):
               ("Charge-balanced", ["CB_amp1_beta2", "CB_amp1_beta0.01",
                                    "CB_amp3_beta2", "CB_amp3_beta0.01"])]
 
-    fig, axs = plt.subplots(1, 2, figsize=(7.16, 2.4), sharey=True)
+    fig, axs = plt.subplots(2, 1, figsize=(3.5, 4.0), sharex=True)
 
     for ax, (title, tags) in zip(axs, panels):
         for tag in tags:
@@ -135,7 +135,8 @@ def fig_delay_tt(path, out):
         # once per panel
         ax.axhline(1, color="grey", ls="--", lw=0.8)
         ax.set_title(title, loc="left", fontsize=8)
-        ax.set_xlabel("Loop delay τ / T")
+        ax.set_ylabel("Residual synchrony R")
+        ax.set_ylim(0, 1.5)
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(axis="y", color="#dddddd", lw=0.5)
 
@@ -148,8 +149,7 @@ def fig_delay_tt(path, out):
     # one legend entry standing for all the grey lines
     axs[1].plot([], [], color="#bbbbbb", lw=0.8, label="Did not stimulate")
 
-    axs[0].set_ylabel("Residual synchrony R")
-    axs[0].set_ylim(0, 1.5)
+    axs[1].set_xlabel("Loop delay τ / T")
     axs[0].legend(loc="center right", fontsize=6.5, frameon=False)
 
     axs[1].legend(loc="lower right", fontsize=6.5, frameon=False)
