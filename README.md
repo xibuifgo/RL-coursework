@@ -12,7 +12,7 @@ stimulation study,” by Krylov et al. [1].
 The repository link is: https://github.com/cviaai/RL-DBS 
 The commit branch is: 2395a6227687a42142c970b8674f35ae8faed5d1 , and was pushed on Thursday February 17 09:29:43 2022
 
-## Your contribution
+## My contribution
 
 The code has been ported to Gymnasium, as it was written using gym. Additionally, a charge-balanced wrapper was included which was inspired by another paper written by Krylov et al. [2]. A delay wrapper was also written to both train and test agents with delay d. I also included constant input and no-arrival tests to show residual synchrony is not enough to see how well an agent suppresses synchrony.
 
