@@ -68,7 +68,7 @@ The `configs/` folder records the settings of each trained model.
 
 ## Expected runtime
 
-The code was run on the free tier of Google Colab. The software offered one CPU core with two threads. For a training run of 1 million steps, run time ranged from 17 to 36 minutes.
+The code was run on the free tier of Google Colab. The software offered one CPU core with two threads. For a training run of 1 million steps, run time ranged from 17 to 36 minutes. The total runtime to train all models was around 15 hours, excluding discarded and unused runs. 
 
 ## Regenerating figures and tables
 
